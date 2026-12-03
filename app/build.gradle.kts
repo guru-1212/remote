@@ -6,6 +6,10 @@ plugins {
 
 val runNumber: Int = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
+// Set by the GitHub Actions workflow after it decodes the signing key from the secrets.
+// When absent (e.g. a local build without the key), the app falls back to a debug build.
+val signingStoreFile: String? = System.getenv("SIGNING_STORE_FILE")
+
 android {
     namespace = "com.myremote"
     compileSdk = 35
@@ -18,9 +22,24 @@ android {
         versionName = "1.0.$runNumber"
     }
 
+    signingConfigs {
+        if (signingStoreFile != null) {
+            create("release") {
+                storeFile = file(signingStoreFile)
+                storeType = "pkcs12"
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (signingStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

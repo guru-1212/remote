@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -23,11 +25,44 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Build debug APK
+      # Same signing key every build, so new versions install over old ones without losing data.
+      # Any stray spaces/line-breaks pasted into the secrets are stripped. Only a short
+      # fingerprint and the password LENGTH are printed, never the secrets themselves.
+      - name: Prepare signing key
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          RAW_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          RAW_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
         run: |
-          gradle --no-daemon assembleDebug --stacktrace
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/myremote.p12"
+          export PW=$(printf '%s' "$RAW_PASSWORD" | tr -d '[:space:]')
+          ALIAS=$(printf '%s' "$RAW_ALIAS" | tr -d '[:space:]')
+          echo "::add-mask::$PW"
+          echo "Key file fingerprint: $(sha256sum "$RUNNER_TEMP/myremote.p12" | cut -c1-16)"
+          echo "Password length: ${#PW}   Alias: $ALIAS"
+          if ! openssl pkcs12 -in "$RUNNER_TEMP/myremote.p12" -passin env:PW -noout 2>/dev/null; then
+            echo "::error::Signing key could not be opened. Re-check KEYSTORE_BASE64 (fingerprint should be 43f9cc793ea0c3c0) and SIGNING_STORE_PASSWORD (should be 32 characters)."
+            exit 1
+          fi
+          echo "Signing key opened OK."
+          {
+            echo "SIGNING_STORE_FILE=$RUNNER_TEMP/myremote.p12"
+            echo "SIGNING_STORE_PASSWORD=$PW"
+            echo "SIGNING_KEY_PASSWORD=$PW"
+            echo "SIGNING_KEY_ALIAS=$ALIAS"
+          } >> "$GITHUB_ENV"
+        shell: bash
+
+      - name: Build APK
+        run: |
+          if [ -n "${SIGNING_STORE_FILE:-}" ]; then
+            gradle --no-daemon assembleRelease --stacktrace
+          else
+            echo "::warning::No signing key secrets set. Building a debug APK (updates may need uninstalling first)."
+            gradle --no-daemon assembleDebug --stacktrace
+          fi
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk "out/MyRemote-1.0.${{ github.run_number }}.apk"
+          find app/build/outputs/apk -name "*.apk" ! -name "*unsigned*" -exec cp {} "out/MyRemote-1.0.${{ github.run_number }}.apk" \;
           ls -la out
 
       - name: Upload APK (Actions artifact)
@@ -42,5 +77,5 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: My Remote 1.0.${{ github.run_number }}
-          body: "Download the .apk below on your Android phone and install it (allow install from unknown sources)."
+          body: "Download the .apk below on your Android phone and install it. Updates install on top (no uninstall)."
           files: out/*.apk
