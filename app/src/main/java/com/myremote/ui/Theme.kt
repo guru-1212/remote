@@ -48,8 +48,16 @@ fun MyRemoteTheme(mode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.LIGHT -> false
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
-        content = content,
-    )
+    val base = if (dark) DarkColors else LightColors
+    // Apply the chosen accent colour.
+    var scheme = base.copy(primary = AppSettings.accent)
+    // Pure-black AMOLED look (dark mode only).
+    if (dark && AppSettings.amoled) {
+        scheme = scheme.copy(
+            background = Color(0xFF000000),
+            surface = Color(0xFF000000),
+            surfaceVariant = Color(0xFF121212),
+        )
+    }
+    MaterialTheme(colorScheme = scheme, content = content)
 }

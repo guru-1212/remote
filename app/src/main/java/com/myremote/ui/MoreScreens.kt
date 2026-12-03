@@ -341,10 +341,33 @@ fun ThemesScreen() {
                 Text(label, style = MaterialTheme.typography.bodyLarge)
             }
         }
+        SwitchRow("Pure black (AMOLED)", "Deepest dark — saves battery on OLED screens", AppSettings.amoled) {
+            AppSettings.amoled = it
+            toast(if (it) "AMOLED on" else "AMOLED off")
+        }
+        SectionTitle("Accent colour")
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AccentChoices.forEach { c ->
+                Surface(
+                    onClick = { AppSettings.accent = c; toast("Accent updated") },
+                    shape = CircleShape,
+                    color = c,
+                    border = if (c == AppSettings.accent) BorderStroke(3.dp, MaterialTheme.colorScheme.onSurface) else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    modifier = Modifier.size(42.dp),
+                ) {}
+            }
+        }
         SectionTitle("Feedback")
         SwitchRow("Vibrate on button press", "A short buzz when you tap a button", AppSettings.vibrate) {
             AppSettings.vibrate = it
             toast(if (it) "Vibration on" else "Vibration off")
+        }
+        SwitchRow("Click sound", "A soft click when you tap a button", AppSettings.sound) {
+            AppSettings.sound = it
+            toast(if (it) "Sound on" else "Sound off")
         }
         SwitchRow("Big buttons", "Larger controls, easier for elders", AppSettings.bigButtons) {
             AppSettings.bigButtons = it

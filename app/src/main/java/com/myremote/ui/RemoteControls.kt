@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.view.SoundEffectConstants
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,6 +73,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun rememberToaster(): (String) -> Unit {
     val ctx = LocalContext.current
+    val view = LocalView.current
     val vibrator = remember(ctx) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val mgr = ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
@@ -87,6 +90,9 @@ internal fun rememberToaster(): (String) -> Unit {
             }
         } catch (_: Exception) {
             // Some phones restrict vibration; ignore and still show the message.
+        }
+        if (AppSettings.sound) {
+            try { view.playSoundEffect(SoundEffectConstants.CLICK) } catch (_: Exception) {}
         }
         Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
     }
@@ -123,7 +129,8 @@ private fun RoundKey(
     tint: Color = MaterialTheme.colorScheme.onSurface,
     onClick: () -> Unit,
 ) {
-    Surface(onClick = onClick, shape = CircleShape, color = bg, modifier = modifier.size(size)) {
+    val s = if (AppSettings.bigButtons) size * 1.25f else size
+    Surface(onClick = onClick, shape = CircleShape, color = bg, modifier = modifier.size(s)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, tint = tint)
         }
