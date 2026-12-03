@@ -58,7 +58,11 @@ fun AppRoot() {
                 if (current == null) {
                     HomeGrid(onOpen = { currentId = it })
                 } else {
-                    CategoryScreen(current)
+                    when (current.id) {
+                        "tv" -> RemoteTvScreen()
+                        "ac" -> AcScreen()
+                        else -> CategoryScreen(current)
+                    }
                 }
             }
         }
