@@ -30,7 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Mouse
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Remove
@@ -88,11 +88,12 @@ private fun RoundKey(
     icon: ImageVector,
     label: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     size: Dp = 58.dp,
     bg: Color = MaterialTheme.colorScheme.surfaceVariant,
     tint: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    Surface(onClick = onClick, shape = CircleShape, color = bg, modifier = Modifier.size(size)) {
+    Surface(onClick = onClick, shape = CircleShape, color = bg, modifier = modifier.size(size)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = label, tint = tint)
         }
@@ -115,10 +116,10 @@ private fun Rocker(label: String, upIcon: ImageVector, downIcon: ImageVector, on
 private fun DPad(onUp: () -> Unit, onDown: () -> Unit, onLeft: () -> Unit, onRight: () -> Unit, onOk: () -> Unit) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(248.dp)) {
         Box(Modifier.fillMaxSize()) {
-            RoundKey(Icons.Filled.KeyboardArrowUp, "Up", onUp, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.TopCenter))
-            RoundKey(Icons.Filled.KeyboardArrowDown, "Down", onDown, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.BottomCenter))
-            RoundKey(Icons.Filled.KeyboardArrowLeft, "Left", onLeft, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.CenterStart))
-            RoundKey(Icons.Filled.KeyboardArrowRight, "Right", onRight, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.CenterEnd))
+            RoundKey(Icons.Filled.KeyboardArrowUp, "Up", onUp, bg = Color.Transparent, size = 64.dp, modifier = Modifier.align(Alignment.TopCenter))
+            RoundKey(Icons.Filled.KeyboardArrowDown, "Down", onDown, bg = Color.Transparent, size = 64.dp, modifier = Modifier.align(Alignment.BottomCenter))
+            RoundKey(Icons.Filled.KeyboardArrowLeft, "Left", onLeft, bg = Color.Transparent, size = 64.dp, modifier = Modifier.align(Alignment.CenterStart))
+            RoundKey(Icons.Filled.KeyboardArrowRight, "Right", onRight, bg = Color.Transparent, size = 64.dp, modifier = Modifier.align(Alignment.CenterEnd))
             Surface(
                 onClick = onOk,
                 shape = CircleShape,
@@ -129,23 +130,6 @@ private fun DPad(onUp: () -> Unit, onDown: () -> Unit, onLeft: () -> Unit, onRig
                     Text("OK", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                 }
             }
-        }
-    }
-}
-
-/** Overload of RoundKey that accepts an alignment modifier (for placing inside the D-pad). */
-@Composable
-private fun RoundKey(
-    icon: ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    bg: Color,
-    size: Dp,
-    modifierAlign: Modifier,
-) {
-    Surface(onClick = onClick, shape = CircleShape, color = bg, modifier = modifierAlign.size(size)) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -177,7 +161,7 @@ fun RemoteTvScreen() {
             RoundKey(Icons.AutoMirrored.Filled.ArrowBack, "Back") { toast("Back") }
             RoundKey(Icons.Filled.Home, "Home") { toast("Home") }
             RoundKey(Icons.Filled.Menu, "Menu") { toast("Menu") }
-            RoundKey(Icons.Filled.Mouse, "Mouse") { toast("Mouse / cursor mode") }
+            RoundKey(Icons.Filled.TouchApp, "Mouse") { toast("Mouse / cursor mode") }
         }
         Spacer(Modifier.height(22.dp))
 
