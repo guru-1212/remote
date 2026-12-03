@@ -4,6 +4,9 @@
     <!-- Send infrared commands (AC, TV buttons, RGB strips) using the phone's IR blaster. -->
     <uses-permission android:name="android.permission.TRANSMIT_IR" />
 
+    <!-- Short vibration feedback on each button press. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- Control the TCL Google TV over Wi-Fi (Android TV Remote protocol). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

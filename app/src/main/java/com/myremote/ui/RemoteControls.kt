@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Remove
@@ -90,7 +91,7 @@ private fun Hint(text: String) {
 private fun RoundKey(
     icon: ImageVector,
     label: String,
-    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
     size: Dp = 58.dp,
     bg: Color = MaterialTheme.colorScheme.surfaceVariant,
     tint: Color = MaterialTheme.colorScheme.onSurface,
@@ -119,10 +120,10 @@ private fun Rocker(label: String, upIcon: ImageVector, downIcon: ImageVector, on
 private fun DPad(onUp: () -> Unit, onDown: () -> Unit, onLeft: () -> Unit, onRight: () -> Unit, onOk: () -> Unit) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(248.dp)) {
         Box(Modifier.fillMaxSize()) {
-            RoundKey(Icons.Filled.KeyboardArrowUp, "Up", modifier = Modifier.align(Alignment.TopCenter), size = 64.dp, bg = Color.Transparent, onClick = onUp)
-            RoundKey(Icons.Filled.KeyboardArrowDown, "Down", modifier = Modifier.align(Alignment.BottomCenter), size = 64.dp, bg = Color.Transparent, onClick = onDown)
-            RoundKey(Icons.Filled.KeyboardArrowLeft, "Left", modifier = Modifier.align(Alignment.CenterStart), size = 64.dp, bg = Color.Transparent, onClick = onLeft)
-            RoundKey(Icons.Filled.KeyboardArrowRight, "Right", modifier = Modifier.align(Alignment.CenterEnd), size = 64.dp, bg = Color.Transparent, onClick = onRight)
+            RoundKey(Icons.Filled.KeyboardArrowUp, "Up", onUp, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.TopCenter))
+            RoundKey(Icons.Filled.KeyboardArrowDown, "Down", onDown, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.BottomCenter))
+            RoundKey(Icons.Filled.KeyboardArrowLeft, "Left", onLeft, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.CenterStart))
+            RoundKey(Icons.Filled.KeyboardArrowRight, "Right", onRight, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.CenterEnd))
             Surface(
                 onClick = onOk,
                 shape = CircleShape,
