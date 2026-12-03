@@ -1,5 +1,10 @@
 package com.myremote.ui
 
+import android.content.Context
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +35,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Remove
@@ -60,15 +64,37 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Shows a short on-screen message so every button press gives feedback (until real device wiring). */
+/**
+ * Returns a feedback function for button presses: a short vibration (when the
+ * Vibrate setting is on) plus a small on-screen message. Shared by all screens.
+ */
 @Composable
-private fun rememberToaster(): (String) -> Unit {
+internal fun rememberToaster(): (String) -> Unit {
     val ctx = LocalContext.current
-    return { msg -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show() }
+    val vibrator = remember(ctx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val mgr = ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager
+            mgr.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        }
+    }
+    return { msg ->
+        try {
+            if (AppSettings.vibrate && vibrator.hasVibrator()) {
+                vibrator.vibrate(VibrationEffect.createOneShot(35, VibrationEffect.DEFAULT_AMPLITUDE))
+            }
+        } catch (_: Exception) {
+            // Some phones restrict vibration; ignore and still show the message.
+        }
+        Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+    }
 }
 
+/** A small information banner shown at the top of a screen. Shared by all screens. */
 @Composable
-private fun Hint(text: String) {
+internal fun Hint(text: String) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -91,7 +117,7 @@ private fun Hint(text: String) {
 private fun RoundKey(
     icon: ImageVector,
     label: String,
-    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     size: Dp = 58.dp,
     bg: Color = MaterialTheme.colorScheme.surfaceVariant,
     tint: Color = MaterialTheme.colorScheme.onSurface,
@@ -120,10 +146,10 @@ private fun Rocker(label: String, upIcon: ImageVector, downIcon: ImageVector, on
 private fun DPad(onUp: () -> Unit, onDown: () -> Unit, onLeft: () -> Unit, onRight: () -> Unit, onOk: () -> Unit) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.size(248.dp)) {
         Box(Modifier.fillMaxSize()) {
-            RoundKey(Icons.Filled.KeyboardArrowUp, "Up", onUp, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.TopCenter))
-            RoundKey(Icons.Filled.KeyboardArrowDown, "Down", onDown, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.BottomCenter))
-            RoundKey(Icons.Filled.KeyboardArrowLeft, "Left", onLeft, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.CenterStart))
-            RoundKey(Icons.Filled.KeyboardArrowRight, "Right", onRight, bg = Color.Transparent, size = 64.dp, modifierAlign = Modifier.align(Alignment.CenterEnd))
+            RoundKey(Icons.Filled.KeyboardArrowUp, "Up", modifier = Modifier.align(Alignment.TopCenter), size = 64.dp, bg = Color.Transparent, onClick = onUp)
+            RoundKey(Icons.Filled.KeyboardArrowDown, "Down", modifier = Modifier.align(Alignment.BottomCenter), size = 64.dp, bg = Color.Transparent, onClick = onDown)
+            RoundKey(Icons.Filled.KeyboardArrowLeft, "Left", modifier = Modifier.align(Alignment.CenterStart), size = 64.dp, bg = Color.Transparent, onClick = onLeft)
+            RoundKey(Icons.Filled.KeyboardArrowRight, "Right", modifier = Modifier.align(Alignment.CenterEnd), size = 64.dp, bg = Color.Transparent, onClick = onRight)
             Surface(
                 onClick = onOk,
                 shape = CircleShape,

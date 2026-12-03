@@ -30,10 +30,9 @@ import com.myremote.model.CATEGORIES
 
 @Composable
 fun AppRoot() {
-    var themeMode by rememberSaveable { mutableStateOf(ThemeMode.SYSTEM) }
     var currentId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    MyRemoteTheme(themeMode) {
+    MyRemoteTheme(AppSettings.theme) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
                 Modifier
@@ -46,9 +45,8 @@ fun AppRoot() {
                     title = current?.title ?: "My Remote",
                     showBack = current != null,
                     onBack = { currentId = null },
-                    themeMode = themeMode,
                     onToggleTheme = {
-                        themeMode = when (themeMode) {
+                        AppSettings.theme = when (AppSettings.theme) {
                             ThemeMode.SYSTEM -> ThemeMode.LIGHT
                             ThemeMode.LIGHT -> ThemeMode.DARK
                             ThemeMode.DARK -> ThemeMode.SYSTEM
@@ -60,7 +58,15 @@ fun AppRoot() {
                 } else {
                     when (current.id) {
                         "tv" -> RemoteTvScreen()
+                        "tvapps" -> TvShortcutsScreen()
                         "ac" -> AcScreen()
+                        "rgb" -> RgbScreen()
+                        "scenes" -> ScenesScreen()
+                        "schedules" -> SchedulesScreen()
+                        "rooms" -> RoomsScreen()
+                        "anywhere" -> AnywhereScreen()
+                        "themes" -> ThemesScreen()
+                        "extras" -> ExtrasScreen()
                         else -> CategoryScreen(current)
                     }
                 }
@@ -74,7 +80,6 @@ private fun Header(
     title: String,
     showBack: Boolean,
     onBack: () -> Unit,
-    themeMode: ThemeMode,
     onToggleTheme: () -> Unit,
 ) {
     Row(
@@ -90,10 +95,9 @@ private fun Header(
             Spacer(Modifier.width(4.dp))
         }
         Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(8.dp))
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onToggleTheme) {
-            val icon = if (themeMode == ThemeMode.DARK) Icons.Filled.LightMode else Icons.Filled.DarkMode
+            val icon = if (AppSettings.theme == ThemeMode.DARK) Icons.Filled.LightMode else Icons.Filled.DarkMode
             Icon(icon, contentDescription = "Change theme")
         }
     }
