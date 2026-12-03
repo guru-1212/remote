@@ -55,11 +55,17 @@ jobs:
 
       - name: Build APK
         run: |
+          set -o pipefail
           if [ -n "${SIGNING_STORE_FILE:-}" ]; then
-            gradle --no-daemon assembleRelease --stacktrace
+            TASK=assembleRelease
           else
             echo "::warning::No signing key secrets set. Building a debug APK (updates may need uninstalling first)."
-            gradle --no-daemon assembleDebug --stacktrace
+            TASK=assembleDebug
+          fi
+          if ! gradle --no-daemon "$TASK" --stacktrace 2>&1 | tee build.log; then
+            echo "Build failed - surfacing Kotlin compile errors as annotations:"
+            grep -E "^e: |: error:" build.log | head -40 | sed 's#^#::error::#' || true
+            exit 1
           fi
           mkdir -p out
           find app/build/outputs/apk -name "*.apk" ! -name "*unsigned*" -exec cp {} "out/MyRemote-1.0.${{ github.run_number }}.apk" \;
