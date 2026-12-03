@@ -1,0 +1,96 @@
+package com.myremote.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.myremote.model.CATEGORIES
+
+@Composable
+fun AppRoot() {
+    var themeMode by rememberSaveable { mutableStateOf(ThemeMode.SYSTEM) }
+    var currentId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    MyRemoteTheme(themeMode) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp),
+            ) {
+                val current = CATEGORIES.firstOrNull { it.id == currentId }
+                Header(
+                    title = current?.title ?: "My Remote",
+                    showBack = current != null,
+                    onBack = { currentId = null },
+                    themeMode = themeMode,
+                    onToggleTheme = {
+                        themeMode = when (themeMode) {
+                            ThemeMode.SYSTEM -> ThemeMode.LIGHT
+                            ThemeMode.LIGHT -> ThemeMode.DARK
+                            ThemeMode.DARK -> ThemeMode.SYSTEM
+                        }
+                    },
+                )
+                if (current == null) {
+                    HomeGrid(onOpen = { currentId = it })
+                } else {
+                    CategoryScreen(current)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Header(
+    title: String,
+    showBack: Boolean,
+    onBack: () -> Unit,
+    themeMode: ThemeMode,
+    onToggleTheme: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showBack) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            }
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.weight(1f))
+        IconButton(onClick = onToggleTheme) {
+            val icon = if (themeMode == ThemeMode.DARK) Icons.Filled.LightMode else Icons.Filled.DarkMode
+            Icon(icon, contentDescription = "Change theme")
+        }
+    }
+}
